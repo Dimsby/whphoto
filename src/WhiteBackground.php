@@ -17,14 +17,14 @@ final class WhiteBackground
     /** Gaussian blur sigma for the backdrop mask (soft gradient width). */
     private float $featherSigma;
 
-    public function __construct(float $fuzzRatio = 0.07, float $featherSigma = 14.0)
+    public function __construct(float $fuzzRatio = 0.10, float $featherSigma = 18.0)
     {
         $this->fuzzRatio = $fuzzRatio;
         $this->featherSigma = $featherSigma;
     }
 
     /**
-     * @return 'whitened'
+     * @return 'whitened'|'ignored'
      */
     public function apply(Imagick $image): string
     {
@@ -36,10 +36,24 @@ final class WhiteBackground
         $filled = clone $image;
         $this->floodFillFromEdges($filled);
         $after = $filled->exportImagePixels(0, 0, $w, $h, 'RGB', Imagick::PIXEL_CHAR);
+        $filled->clear();
+        $filled->destroy();
 
-        $mask = $this->buildBackdropMask($original, $after, $w, $h);
+        $maskPixels = $this->backdropMaskPixels($original, $after, $w, $h);
+
+        if (!$this->maskHasBackdrop($maskPixels)) {
+            return 'ignored';
+        }
+
+        $mask = new Imagick();
+        $mask->newImage($w, $h, new ImagickPixel('black'));
+        $mask->setImageFormat('png');
+        $mask->setImageColorspace(Imagick::COLORSPACE_GRAY);
+        $mask->importImagePixels(0, 0, $w, $h, 'I', Imagick::PIXEL_CHAR, $maskPixels);
         $mask->blurImage(0, $this->featherSigma);
         $alpha = $mask->exportImagePixels(0, 0, $w, $h, 'I', Imagick::PIXEL_CHAR);
+        $mask->clear();
+        $mask->destroy();
 
         $n = $w * $h;
         for ($i = 0; $i < $n; $i++) {
@@ -64,11 +78,6 @@ final class WhiteBackground
 
         $image->importImagePixels(0, 0, $w, $h, 'RGB', Imagick::PIXEL_CHAR, $original);
 
-        $filled->clear();
-        $filled->destroy();
-        $mask->clear();
-        $mask->destroy();
-
         $format = strtoupper($image->getImageFormat() ?: 'JPEG');
         if ($format === 'JPEG' || $format === 'JPG') {
             $image->setImageCompression(Imagick::COMPRESSION_JPEG);
@@ -79,12 +88,11 @@ final class WhiteBackground
     }
 
     /**
-     * Pixels changed by edge flood-fill become the hard backdrop mask (white).
-     *
      * @param list<int|float> $original
      * @param list<int|float> $after
+     * @return list<int>
      */
-    private function buildBackdropMask(array $original, array $after, int $w, int $h): Imagick
+    private function backdropMaskPixels(array $original, array $after, int $w, int $h): array
     {
         $maskPixels = [];
         $n = $w * $h;
@@ -95,17 +103,24 @@ final class WhiteBackground
             $dg = abs((int) $after[$o + 1] - (int) $original[$o + 1]);
             $db = abs((int) $after[$o + 2] - (int) $original[$o + 2]);
 
-            // Flood-fill painted this pixel toward white
-            $maskPixels[] = ($dr + $dg + $db) >= 6 ? 255 : 0;
+            $maskPixels[] = ($dr + $dg + $db) >= 4 ? 255 : 0;
         }
 
-        $mask = new Imagick();
-        $mask->newImage($w, $h, new ImagickPixel('black'));
-        $mask->setImageFormat('png');
-        $mask->setImageColorspace(Imagick::COLORSPACE_GRAY);
-        $mask->importImagePixels(0, 0, $w, $h, 'I', Imagick::PIXEL_CHAR, $maskPixels);
+        return $maskPixels;
+    }
 
-        return $mask;
+    /**
+     * @param list<int> $maskPixels
+     */
+    private function maskHasBackdrop(array $maskPixels): bool
+    {
+        foreach ($maskPixels as $value) {
+            if ((int) $value > 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function floodFillFromEdges(Imagick $image): void
