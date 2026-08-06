@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: sans-serif;
+            background: #f0f0f0;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 24px;
+            overflow-x: auto;
+        }
+
+        .card {
+            width: 300px;
+            flex: 0 0 300px;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .card--white {
+            background: #fff;
+        }
+
+        .card--gray {
+            background: #ccc;
+        }
+
+        .card img {
+            display: block;
+            width: 300px;
+            height: auto;
+        }
+
+        .card p {
+            margin: 8px 0 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .section + .section {
+            margin-top: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="section">
+        <h2>in</h2>
+        <div class="row">
+            <div class="card card--white">
+                <img src="in/Куриное_бедрышко_и_рагу_из_запеченных_овощей_c_чечевицей_тарелка_2026-07-11.jpg" alt="">
+                <p>#fff</p>
+            </div>
+            <div class="card card--gray">
+                <img src="in/Куриное_бедрышко_и_рагу_из_запеченных_овощей_c_чечевицей_тарелка_2026-07-11.jpg" alt="">
+                <p>#ccc</p>
+            </div>
+            <div class="card card--white">
+                <img src="in/Малиновый_шейк_20_г_белка_на_порцию_бутылочка_2026-07-13.jpg" alt="">
+                <p>#fff</p>
+            </div>
+            <div class="card card--gray">
+                <img src="in/Малиновый_шейк_20_г_белка_на_порцию_бутылочка_2026-07-13.jpg" alt="">
+                <p>#ccc</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>out</h2>
+        <div class="row">
+            <div class="card card--white">
+                <img src="out/Куриное_бедрышко_и_рагу_из_запеченных_овощей_c_чечевицей_тарелка_2026-07-11.jpg" alt="">
+                <p>#fff</p>
+            </div>
+            <div class="card card--gray">
+                <img src="out/Куриное_бедрышко_и_рагу_из_запеченных_овощей_c_чечевицей_тарелка_2026-07-11.jpg" alt="">
+                <p>#ccc</p>
+            </div>
+            <div class="card card--white">
+                <img src="out/Малиновый_шейк_20_г_белка_на_порцию_бутылочка_2026-07-13.jpg" alt="">
+                <p>#fff</p>
+            </div>
+            <div class="card card--gray">
+                <img src="out/Малиновый_шейк_20_г_белка_на_порцию_бутылочка_2026-07-13.jpg" alt="">
+                <p>#ccc</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
