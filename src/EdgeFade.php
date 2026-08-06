@@ -11,7 +11,7 @@ final class EdgeFade
     /** Fade width as a fraction of the shorter image side. */
     private float $marginRatio;
 
-    public function __construct(float $marginRatio = 0.20)
+    public function __construct(float $marginRatio = 0.18)
     {
         $this->marginRatio = $marginRatio;
     }
@@ -40,9 +40,9 @@ final class EdgeFade
                     continue;
                 }
 
-                // 0 at outer edge → 1 inside; stronger than smoothstep (more white in the margin)
+                // 0 at outer edge → 1 inside; smoothstep for soft falloff
                 $t = $distEdge / $margin;
-                $keep = $t * $t * $t;
+                $keep = $t * $t * (3.0 - 2.0 * $t);
                 $fade = 1.0 - $keep;
 
                 if ($fade <= 0.001) {

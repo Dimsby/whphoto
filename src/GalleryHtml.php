@@ -14,8 +14,10 @@ final class GalleryHtml
     {
         $inNames = self::jpgNames($projectRoot . DIRECTORY_SEPARATOR . 'in');
         $outNames = self::jpgNames($projectRoot . DIRECTORY_SEPARATOR . 'out');
+        $controlDir = $projectRoot . DIRECTORY_SEPARATOR . 'control';
+        $controlNames = is_dir($controlDir) ? self::jpgNames($controlDir) : [];
 
-        $html = self::build($inNames, $outNames, $statuses);
+        $html = self::build($inNames, $outNames, $controlNames, $statuses);
         $path = $projectRoot . DIRECTORY_SEPARATOR . 'test.html';
 
         if (file_put_contents($path, $html) === false) {
@@ -43,12 +45,27 @@ final class GalleryHtml
     /**
      * @param list<string> $inNames
      * @param list<string> $outNames
+     * @param list<string> $controlNames
      * @param array<string, string> $statuses
      */
-    private static function build(array $inNames, array $outNames, array $statuses): string
+    private static function build(array $inNames, array $outNames, array $controlNames, array $statuses): string
     {
         $inCards = self::cardsHtml('in', $inNames, $statuses);
         $outCards = self::cardsHtml('out', $outNames, $statuses);
+        $controlSection = '';
+
+        if ($controlNames !== [] || is_dir(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'control')) {
+            $controlCards = self::cardsHtml('control', $controlNames, []);
+            $controlSection = <<<HTML
+
+    <div class="section">
+        <h2>control</h2>
+        <div class="row">
+{$controlCards}
+        </div>
+    </div>
+HTML;
+        }
 
         return <<<HTML
 <!DOCTYPE html>
@@ -127,6 +144,7 @@ final class GalleryHtml
 {$outCards}
         </div>
     </div>
+{$controlSection}
 </body>
 </html>
 

@@ -17,7 +17,7 @@ final class WhiteBackground
     /** Gaussian blur sigma for the backdrop mask (soft gradient width). */
     private float $featherSigma;
 
-    public function __construct(float $fuzzRatio = 0.10, float $featherSigma = 18.0)
+    public function __construct(float $fuzzRatio = 0.08, float $featherSigma = 18.0)
     {
         $this->fuzzRatio = $fuzzRatio;
         $this->featherSigma = $featherSigma;
@@ -103,7 +103,7 @@ final class WhiteBackground
             $dg = abs((int) $after[$o + 1] - (int) $original[$o + 1]);
             $db = abs((int) $after[$o + 2] - (int) $original[$o + 2]);
 
-            $maskPixels[] = ($dr + $dg + $db) >= 4 ? 255 : 0;
+            $maskPixels[] = ($dr + $dg + $db) >= 6 ? 255 : 0;
         }
 
         return $maskPixels;
